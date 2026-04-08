@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案件管理ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+/* ============================================================
+   DESIGN SYSTEM — 洗練された案件管理ツール
+   ============================================================ */
+:root {
+  /* カラー */
+  --bg:          #F6F4EF;
+  --surface:     #FFFFFF;
+  --surface2:    #FAF9F6;
+  --panel:       #F0EDE6;
+  --border:      #E5E0D8;
+  --border2:     #D8D2C8;
+  --accent:      #C8BA9A;
+  --accent-dark: #A8997A;
+  --accent-light:#F5F1E8;
+  --accent2:     #CBBE9E;
+  --sub:         #B8A888;
+  --text:        #333333;
+  --text2:       #666666;
+  --muted:       #999999;
+  --danger:      #C0736A;
+  --danger-light:#FBF0EF;
+  --success:     #7A9E8A;
+  --success-light:#EFF5F1;
+  --today-line:  #C0736A;
+
+  /* シャドウ */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.04);
+
+  /* 形状 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius:    8px;
+  --radius-lg: 12px;
+
+  /* ガント */
+  --cell-w:  32px;
+  --row-h:   40px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 50px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-xs);
+}
+
+.app-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.logo-mark {
+  width: 26px; height: 26px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  font-family: 'Noto Sans JP', sans-serif;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--text);
+}
+.btn-primary:hover { background: var(--accent-dark); color: #fff; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--panel); border-color: var(--accent); }
+
+.btn-muted {
+  background: var(--panel);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-muted:hover { background: var(--border); }
+
+.btn-danger-soft {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid transparent;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.btn-danger-soft:hover { background: var(--danger-light); }
+
+.btn-icon {
+  width: 30px; height: 30px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.btn-icon:hover { background: var(--panel); }
+
+.btn-save {
+  background: var(--text);
+  color: #fff;
+  padding: 7px 16px;
+}
+.btn-save:hover { background: #111; }
+
+/* ============================================================
+   PROJECT SWITCHER
+   ============================================================ */
+.project-switcher {
+  position: relative;
+}
+
+.project-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+  max-width: 200px;
+}
+.project-switcher-btn:hover { border-color: var(--accent); color: var(--text); }
+
+.project-switcher-btn .proj-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  min-width: 240px;
+  z-index: 300;
+  padding: 6px;
+}
+.project-dropdown.open { display: block; }
+
+.dd-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text2);
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dd-item:hover { background: var(--panel); color: var(--text); }
+.dd-item.active { background: var(--accent-light); color: var(--text); font-weight: 500; }
+
+.dd-item .status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dd-sep { border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.app-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tab-nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active {
+  color: var(--text);
+  border-bottom-color: var(--accent-dark);
+  font-weight: 500;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.card-body {
+  padding: 18px;
+}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.field-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,186,154,0.2);
+  background: var(--surface);
+}
+
+.field-textarea {
+  height: auto;
+  min-height: 90px;
+  padding: 9px 10px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field-group { display: flex; flex-direction: column; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+/* ============================================================
+   TAB 1: 案件概要
+   ============================================================ */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 16px;
+}
+
+.overview-left { display: flex; flex-direction: column; gap: 16px; }
+.overview-right { display: flex; flex-direction: column; gap: 16px; }
+
+/* Status badge */
+.status-select-wrap { position: relative; }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.status-0 { background: var(--panel); color: var(--text2); } /* 未着手 */
+.status-1 { background: #EFF5F1; color: #5A8A6A; }           /* 進行中 */
+.status-2 { background: #FDF7EC; color: #A07830; }           /* 確認待ち */
+.status-3 { background: #F5F0FB; color: #7860A8; }           /* 修正中 */
+.status-4 { background: #EFF5F1; color: #3A7A5A; }           /* 完了 */
+.status-5 { background: var(--danger-light); color: var(--danger); } /* 保留 */
+
+/* 金額カード */
+.money-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.money-cell {
+  padding: 14px 16px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.money-cell:last-child { border-right: none; }
+
+.money-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.money-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.money-profit { color: var(--success); }
+.money-profit-neg { color: var(--danger); }
+
+.money-rate {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* 進捗サマリ */
+.progress-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--text2);
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--panel);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.progress-pct {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text2);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* メモエリア */
+.memo-area {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   TAB 2: ヒアリングシート
+   ============================================================ */
+.hearing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.hearing-full {
+  grid-column: 1 / -1;
+}
+
+.hearing-section {
+  margin-bottom: 0;
+}
+
+/* ============================================================
+   TAB 3: 進行管理（ガント）
+   ============================================================ */
+
+/* Masters */
+.masters-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.color-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.member-name-text { font-weight: 500; flex: 1; font-size: 12.5px; }
+
+.role-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.role-chip-remove {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  margin-left: 2px;
+}
+.role-chip-remove:hover { color: var(--danger); }
+
+/* Gantt card */
+.gantt-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.gantt-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.gantt-view-toggle {
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.view-toggle-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+}
+.view-toggle-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-xs);
+}
+
+.gantt-nav { display: flex; align-items: center; gap: 6px; }
+
+/* Gantt table */
+.gantt-wrapper { display: flex; overflow: hidden; }
+
+.gantt-left {
+  flex-shrink: 0;
+  width: 570px;
+  border-right: 2px solid var(--border);
+  overflow: hidden;
+}
+
+.gantt-right {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+}
+
+.gantt-left-head {
+  display: grid;
+  grid-template-columns: 34px 36px 1fr 95px 90px 90px 32px;
+  align-items: center;
+  height: 34px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.gantt-th {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  padding: 0 3px;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+.gantt-body {
+  overflow-y: auto;
+  max-height: 380px;
+}
+.gantt-body::-webkit-scrollbar { width: 4px; }
+.gantt-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+.gantt-row {
+  display: grid;
+  grid-template-columns: 34px 36px 1fr 95px 90px 90px 32px;
+  align-items: center;
+  height: var(--row-h);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.gantt-row:hover { background: var(--accent-light); }
+.gantt-row.completed { opacity: 0.5; }
+.gantt-row.completed .task-name { text-decoration: line-through; color: var(--muted); }
+
+.gantt-cell {
+  padding: 0 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-no { font-size: 10.5px; color: var(--muted); font-family: 'Inter', sans-serif; font-weight: 500; }
+.task-name { font-size: 12px; font-weight: 400; color: var(--text); }
+
+.task-name-input {
+  width: 100%;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 12px;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: white;
+  outline: none;
+}
+
+.assignee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: white;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.assignee-select, .date-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 5px;
+  font-size: 11px;
+  color: var(--text2);
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--surface2);
+  outline: none;
+}
+.assignee-select:focus, .date-input:focus { border-color: var(--accent); }
+
+.check-box { width: 14px; height: 14px; accent-color: var(--accent-dark); cursor: pointer; }
+
+/* Gantt right side */
+.gantt-date-head {
+  position: sticky; top: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+  user-select: none;
+}
+
+.gantt-month-row { display: flex; border-bottom: 1px solid var(--border); }
+
+.gantt-month-cell {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text2);
+  padding: 4px 8px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+  background: var(--panel);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.gantt-day-row { display: flex; }
+
+.gantt-day-cell {
+  width: var(--cell-w);
+  flex-shrink: 0;
+  height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  font-family: 'Inter', sans-serif;
+}
+.gantt-day-cell.weekend { background: rgba(192,115,106,0.05); color: #C8827A; }
+.gantt-day-cell.today-h { background: rgba(192,115,106,0.1); color: var(--today-line); font-weight: 600; }
+
+.gantt-rows-area { position: relative; }
+
+.gantt-chart-row {
+  display: flex;
+  height: var(--row-h);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.gantt-chart-row:hover { background: var(--accent-light); }
+
+.gantt-chart-cell {
+  width: var(--cell-w);
+  flex-shrink: 0;
+  height: 100%;
+  border-right: 1px solid rgba(229,224,216,0.6);
+  position: relative;
+}
+.gantt-chart-cell.weekend { background: rgba(192,115,106,0.03); }
+.gantt-chart-cell.today-col { background: rgba(192,115,106,0.06); }
+
+/* Gantt bar */
+.gantt-bar {
+  position: absolute;
+  height: 24px;
+  top: 50%; transform: translateY(-50%);
+  border-radius: 5px;
+  cursor: grab;
+  z-index: 5;
+  transition: box-shadow 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  min-width: 4px;
+}
+.gantt-bar:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+.gantt-bar.dragging { cursor: grabbing; opacity: 0.8; box-shadow: 0 6px 20px rgba(0,0,0,0.22); }
+.gantt-bar.completed-bar { opacity: 0.38; }
+
+.gantt-bar-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.95);
+  padding: 0 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+.gantt-bar-handle {
+  position: absolute;
+  width: 7px; top: 0; bottom: 0;
+  cursor: ew-resize; z-index: 6;
+}
+.gantt-bar-handle.left { left: 0; border-radius: 5px 0 0 5px; }
+.gantt-bar-handle.right { right: 0; border-radius: 0 5px 5px 0; }
+
+/* Today line */
+.today-line {
+  position: absolute; top: 0; bottom: 0;
+  width: 1.5px;
+  background: var(--today-line);
+  z-index: 8;
+  pointer-events: none;
+}
+.today-line::before {
+  content: '今日';
+  position: absolute; top: -18px;
+  left: 50%; transform: translateX(-50%);
+  font-size: 8.5px; font-weight: 700;
+  color: var(--today-line);
+  white-space: nowrap;
+  background: white;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--today-line);
+}
+
+/* Add task row */
+.add-task-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+.add-task-input, .add-task-select {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  height: 34px;
+}
+.add-task-input { flex: 1; }
+.add-task-input:focus, .add-task-select:focus { border-color: var(--accent); }
+
+/* Gantt right scrollbar */
+.gantt-right::-webkit-scrollbar { height: 5px; }
+.gantt-right::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(51,51,51,0.25);
+  z-index: 500;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 22px 24px;
+  width: 380px;
+  max-width: 95vw;
+  animation: modalIn 0.18s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title {
+  font-size: 14px; font-weight: 600;
+  margin-bottom: 18px; color: var(--text);
+}
+
+.modal-field { margin-bottom: 13px; }
+
+.modal-label {
+  display: block;
+  font-size: 10.5px; font-weight: 600;
+  color: var(--muted); margin-bottom: 5px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.modal-input, .modal-select {
+  width: 100%; height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  background: var(--surface2);
+  outline: none;
+}
+.modal-input:focus, .modal-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,186,154,0.2);
+}
+
+.modal-actions {
+  display: flex; gap: 8px;
+  justify-content: flex-end; margin-top: 18px;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--text);
+  color: #fff;
+  padding: 9px 15px;
+  border-radius: var(--radius);
+  font-size: 12px; font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  z-index: 999; display: none;
+  animation: toastIn 0.2s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   EXPORT OVERLAY
+   ============================================================ */
+.export-overlay {
+  position: fixed; inset: 0;
+  background: rgba(51,51,51,0.4);
+  z-index: 600;
+  display: none; align-items: center; justify-content: center;
+}
+.export-overlay.open { display: flex; }
+.export-spinner {
+  background: white; border-radius: var(--radius-lg);
+  padding: 30px 40px; text-align: center;
+  box-shadow: var(--shadow-lg);
+  font-size: 13px; color: var(--text2);
+}
+
+/* ============================================================
+   MISC
+   ============================================================ */
+.section-label {
+  font-size: 10.5px; font-weight: 600;
+  color: var(--muted); letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.divider {
+  border: none; border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+.money-input-wrap {
+  position: relative;
+}
+.money-input-wrap::before {
+  content: '¥';
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 12px;
+  font-family: 'Inter', sans-serif;
+}
+.money-input-wrap .field-input {
+  padding-left: 22px;
+  font-family: 'Inter', sans-serif;
+}
+
+.member-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+.role-chips  { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+
+/* print / capture helpers */
+.no-capture { }
+
+@media (max-width: 900px) {
+  .overview-grid { grid-template-columns: 1fr; }
+  .hearing-grid  { grid-template-columns: 1fr; }
+  .masters-row   { grid-template-columns: 1fr; }
+  .gantt-left    { width: 380px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header class="app-header">
+  <div class="app-logo">
+    <div class="logo-mark">✦</div>
+    <span>案件管理</span>
+  </div>
+
+  <div class="header-center">
+    <div class="project-switcher" id="projectSwitcher">
+      <button class="project-switcher-btn" onclick="toggleProjectDropdown()">
+        <span class="proj-name" id="headerProjName">—</span>
+        <span style="font-size:9px;color:var(--muted)">▼</span>
+      </button>
+      <div class="project-dropdown" id="projectDropdown"></div>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="exportJSON()" title="JSON出力">⬇ JSON</button>
+    <label class="btn btn-ghost" style="cursor:pointer" title="JSON読込">
+      ⬆ JSON読込<input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+    </label>
+    <button class="btn btn-ghost no-capture" onclick="captureCurrentTab()">📷 画像保存</button>
+    <button class="btn btn-save" onclick="saveData()">保存</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<div class="app-main">
+
+  <!-- タブナビ -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('overview', this)">案件概要</button>
+    <button class="tab-btn" onclick="switchTab('hearing', this)">ヒアリングシート</button>
+    <button class="tab-btn" onclick="switchTab('gantt', this)">進行管理</button>
+  </nav>
+
+  <!-- ============================================================
+       TAB 1: 案件概要
+       ============================================================ -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="overview-grid">
+
+      <!-- LEFT -->
+      <div class="overview-left">
+
+        <!-- 基本情報 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">基本情報</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label class="field-label" style="margin:0">ステータス</label>
+              <select class="field-select" id="projStatus" style="width:auto;height:30px;font-size:11px"
+                onchange="onProjChange()">
+                <option value="0">未着手</option>
+                <option value="1">進行中</option>
+                <option value="2">確認待ち</option>
+                <option value="3">修正中</option>
+                <option value="4">完了</option>
+                <option value="5">保留</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="margin-bottom:14px">
+              <label class="field-label">案件名</label>
+              <input class="field-input" id="projName" type="text" placeholder="例：〇〇様 Webサイトリニューアル" oninput="onProjChange()">
+            </div>
+            <div class="grid-3" style="margin-bottom:14px">
+              <div class="field-group">
+                <label class="field-label">クライアント</label>
+                <input class="field-input" id="projClient" type="text" placeholder="〇〇株式会社" oninput="onProjChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label">担当者</label>
+                <input class="field-input" id="projPm" type="text" placeholder="田中" oninput="onProjChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label">制作会社</label>
+                <input class="field-input" id="projCompany" type="text" placeholder="〇〇デザイン" oninput="onProjChange()">
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="field-group">
+                <label class="field-label">制作開始日</label>
+                <input class="field-input" id="projStart" type="date" onchange="onProjChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label">納期</label>
+                <input class="field-input" id="projEnd" type="date" onchange="onProjChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label">制作期間</label>
+                <div style="height:36px;display:flex;align-items:center;padding:0 10px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--text2)" id="projDays">—</div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">進捗率</label>
+                <div style="height:36px;display:flex;align-items:center;padding:0 10px;background:var(--accent-light);border:1px solid var(--border);border-radius:var(--radius-sm)">
+                  <span style="font-family:'Inter';font-size:13px;font-weight:600;color:var(--accent-dark)" id="projProgress">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 金額 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">金額</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-3" style="margin-bottom:14px">
+              <div class="field-group">
+                <label class="field-label">見積金額（税抜）</label>
+                <div class="money-input-wrap">
+                  <input class="field-input" id="projEstimate" type="number" placeholder="500000" oninput="calcMoney()">
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">原価</label>
+                <div class="money-input-wrap">
+                  <input class="field-input" id="projCost" type="number" placeholder="200000" oninput="calcMoney()">
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">外注費</label>
+                <div class="money-input-wrap">
+                  <input class="field-input" id="projOutsource" type="number" placeholder="0" oninput="calcMoney()">
+                </div>
+              </div>
+            </div>
+
+            <div class="money-grid">
+              <div class="money-cell">
+                <div class="money-label">見積金額</div>
+                <div class="money-value" id="dispEstimate">¥ —</div>
+              </div>
+              <div class="money-cell">
+                <div class="money-label">原価合計</div>
+                <div class="money-value" id="dispCost">¥ —</div>
+              </div>
+              <div class="money-cell">
+                <div class="money-label">粗利 / 粗利率</div>
+                <div class="money-value money-profit" id="dispProfit">¥ —</div>
+                <div class="money-rate" id="dispRate">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- メモ -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">メモ・備考</span></div>
+          <div class="card-body">
+            <textarea class="field-textarea" id="projMemo" rows="5"
+              placeholder="特記事項、注意点など..." oninput="onProjChange()" style="min-height:100px"></textarea>
+          </div>
+        </div>
+
+      </div><!-- /overview-left -->
+
+      <!-- RIGHT -->
+      <div class="overview-right">
+
+        <!-- 進捗サマリ -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">進捗サマリ</span></div>
+          <div class="card-body">
+            <div class="progress-summary" id="progressSummary">
+              <div class="progress-row">
+                <span class="progress-label">全体</span>
+                <div class="progress-track"><div class="progress-fill" id="pfAll" style="width:0%"></div></div>
+                <span class="progress-pct" id="ppAll">0%</span>
+              </div>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;flex-direction:column;gap:8px" id="taskSummary">
+              <div style="font-size:11px;color:var(--muted)">工程を追加してください</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- スケジュール -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">スケジュール</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel);border-radius:var(--radius-sm)">
+              <span style="font-size:11px;color:var(--text2)">制作開始</span>
+              <span style="font-size:12px;font-weight:500;color:var(--text);font-family:'Inter'" id="schedStart">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel);border-radius:var(--radius-sm)">
+              <span style="font-size:11px;color:var(--text2)">納期</span>
+              <span style="font-size:12px;font-weight:500;color:var(--text);font-family:'Inter'" id="schedEnd">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--accent-light);border-radius:var(--radius-sm)">
+              <span style="font-size:11px;color:var(--text2)">残り日数</span>
+              <span style="font-size:13px;font-weight:600;color:var(--accent-dark);font-family:'Inter'" id="schedRemain">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel);border-radius:var(--radius-sm)">
+              <span style="font-size:11px;color:var(--text2)">制作期間</span>
+              <span style="font-size:12px;font-weight:500;color:var(--text);font-family:'Inter'" id="schedDuration">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 担当者 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">担当メンバー</span>
+          </div>
+          <div class="card-body">
+            <div id="overviewMembers" style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:11px;color:var(--muted)">メンバーを追加してください</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /overview-right -->
+    </div>
+  </div><!-- /tab-overview -->
+
+  <!-- ============================================================
+       TAB 2: ヒアリングシート
+       ============================================================ -->
+  <div class="tab-panel" id="tab-hearing">
+    <div class="hearing-grid">
+
+      <div class="card hearing-full">
+        <div class="card-header">
+          <span class="card-title">プロジェクト概要</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="gap:14px">
+            <div class="field-group">
+              <label class="field-label">制作目的</label>
+              <textarea class="field-textarea" id="h_purpose" rows="3"
+                placeholder="なぜこのサイトを作るのか？" oninput="onHearingChange()"></textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">課題・問題点</label>
+              <textarea class="field-textarea" id="h_problem" rows="3"
+                placeholder="現状の課題は何か？" oninput="onHearingChange()"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">ターゲット</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field-group">
+            <label class="field-label">メインターゲット</label>
+            <input class="field-input" id="h_target_main" type="text"
+              placeholder="例：30〜40代の女性経営者" oninput="onHearingChange()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">サブターゲット</label>
+            <input class="field-input" id="h_target_sub" type="text"
+              placeholder="例：20代の就職活動中の学生" oninput="onHearingChange()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">ペルソナ詳細</label>
+            <textarea class="field-textarea" id="h_persona" rows="3"
+              placeholder="年齢・職業・ライフスタイル・悩みなど" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">競合・参考サイト</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field-group">
+            <label class="field-label">競合サイト</label>
+            <textarea class="field-textarea" id="h_competitor" rows="3"
+              placeholder="URL、特徴、良い点・悪い点など" oninput="onHearingChange()"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">参考サイト・好みのデザイン</label>
+            <textarea class="field-textarea" id="h_reference" rows="3"
+              placeholder="URL、どのような点が好みか" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">要件・機能</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field-group">
+            <label class="field-label">必須機能</label>
+            <textarea class="field-textarea" id="h_func_must" rows="3"
+              placeholder="お問い合わせフォーム、ブログ機能など" oninput="onHearingChange()"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">希望機能（任意）</label>
+            <textarea class="field-textarea" id="h_func_want" rows="3"
+              placeholder="あれば良い機能、将来的な拡張予定など" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">デザイン方向性</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid-2" style="gap:10px">
+            <div class="field-group">
+              <label class="field-label">トーン・雰囲気</label>
+              <select class="field-select" id="h_tone" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>シンプル・ミニマル</option>
+                <option>ナチュラル・オーガニック</option>
+                <option>エレガント・高級感</option>
+                <option>ポップ・カジュアル</option>
+                <option>クール・スタイリッシュ</option>
+                <option>温かみ・親しみやすい</option>
+                <option>プロフェッショナル・信頼感</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">メインカラー希望</label>
+              <input class="field-input" id="h_color" type="text"
+                placeholder="例：ネイビー×白" oninput="onHearingChange()">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">デザインの詳細要望</label>
+            <textarea class="field-textarea" id="h_design_detail" rows="3"
+              placeholder="フォント、写真の雰囲気、NGなど" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">コンテンツ・SEO</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field-group">
+            <label class="field-label">ページ構成（サイトマップ）</label>
+            <textarea class="field-textarea" id="h_pages" rows="3"
+              placeholder="TOP / 会社概要 / サービス / ブログ / お問い合わせ など" oninput="onHearingChange()"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">SEO・キーワード</label>
+            <input class="field-input" id="h_seo" type="text"
+              placeholder="例：東京 ブランディング 中小企業" oninput="onHearingChange()">
+          </div>
+          <div class="field-group">
+            <label class="field-label">素材・コンテンツ提供</label>
+            <textarea class="field-textarea" id="h_assets" rows="2"
+              placeholder="写真・文章・ロゴなどクライアント提供のもの" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hearing-full">
+        <div class="card-header"><span class="card-title">技術・その他</span></div>
+        <div class="card-body">
+          <div class="grid-3" style="gap:14px">
+            <div class="field-group">
+              <label class="field-label">CMS・技術要件</label>
+              <select class="field-select" id="h_cms" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>WordPress</option>
+                <option>Shopify</option>
+                <option>Wix</option>
+                <option>HTML/CSS静的</option>
+                <option>Next.js / React</option>
+                <option>その他</option>
+                <option>未定</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">ドメイン・サーバー</label>
+              <input class="field-input" id="h_server" type="text"
+                placeholder="例：クライアント保有 / 弊社手配" oninput="onHearingChange()">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Google Analytics / GTM</label>
+              <select class="field-select" id="h_ga" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>新規設定が必要</option>
+                <option>既存のものを引き継ぎ</option>
+                <option>不要</option>
+                <option>未定</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">スマートフォン対応</label>
+              <select class="field-select" id="h_sp" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>レスポンシブ対応必須</option>
+                <option>PC版のみ</option>
+                <option>別URLでSP版あり</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">多言語対応</label>
+              <select class="field-select" id="h_lang" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>日本語のみ</option>
+                <option>英語対応</option>
+                <option>その他</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">公開後の更新作業</label>
+              <select class="field-select" id="h_maintain" onchange="onHearingChange()">
+                <option value="">選択してください</option>
+                <option>クライアント自身で更新</option>
+                <option>弊社が定期更新</option>
+                <option>都度見積もり</option>
+                <option>未定</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="field-label">その他・特記事項</label>
+            <textarea class="field-textarea" id="h_other" rows="3"
+              placeholder="その他確認事項、制約、特別な要件など" oninput="onHearingChange()"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-hearing -->
+
+  <!-- ============================================================
+       TAB 3: 進行管理（ガント）
+       ============================================================ -->
+  <div class="tab-panel" id="tab-gantt">
+
+    <!-- Masters -->
+    <div class="masters-row">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">担当者マスター</span>
+          <button class="btn btn-primary" style="font-size:11px;padding:5px 11px" onclick="openMemberModal()">＋ 追加</button>
+        </div>
+        <div class="card-body" style="padding-top:12px;padding-bottom:12px">
+          <div class="member-list" id="memberList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">役割マスター</span>
+          <button class="btn btn-primary" style="font-size:11px;padding:5px 11px" onclick="openRoleModal()">＋ 追加</button>
+        </div>
+        <div class="card-body" style="padding-top:12px;padding-bottom:12px">
+          <div class="role-chips" id="roleChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gantt -->
+    <div class="gantt-card" id="ganttCard">
+      <div class="gantt-card-header">
+        <span class="section-label">ガントチャート</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="gantt-nav">
+            <button class="btn-icon" onclick="scrollGantt(-7)">◀</button>
+            <button class="btn btn-muted" style="font-size:11px;padding:4px 10px;height:28px" onclick="gotoToday()">今日</button>
+            <button class="btn-icon" onclick="scrollGantt(7)">▶</button>
+          </div>
+          <div class="gantt-view-toggle">
+            <button class="view-toggle-btn active" id="btnWeek" onclick="setView('week')">週</button>
+            <button class="view-toggle-btn" id="btnMonth" onclick="setView('month')">月</button>
+          </div>
+          <span id="ganttRange" style="font-size:10.5px;color:var(--muted)"></span>
+        </div>
+      </div>
+
+      <div class="gantt-wrapper" id="ganttWrapper">
+        <div class="gantt-left" id="ganttLeft">
+          <div class="gantt-left-head">
+            <div class="gantt-th" style="text-align:center">✓</div>
+            <div class="gantt-th">#</div>
+            <div class="gantt-th">工程名</div>
+            <div class="gantt-th">担当者</div>
+            <div class="gantt-th">開始</div>
+            <div class="gantt-th">終了</div>
+            <div class="gantt-th"></div>
+          </div>
+          <div class="gantt-body" id="ganttLeftBody"></div>
+        </div>
+        <div class="gantt-right" id="ganttRight">
+          <div class="gantt-date-head" id="ganttDateHead"></div>
+          <div class="gantt-rows-area" id="ganttRowsArea">
+            <div class="today-line" id="todayLine" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="add-task-row">
+        <input class="add-task-input" id="newTaskName" placeholder="工程名を入力して追加..." type="text" onkeydown="if(event.key==='Enter')addTask()">
+        <select class="add-task-select" id="newTaskAssignee"></select>
+        <input class="add-task-input" id="newTaskStart" type="date" style="flex:0 0 125px">
+        <input class="add-task-input" id="newTaskEnd" type="date" style="flex:0 0 125px">
+        <button class="btn btn-primary" onclick="addTask()">＋ 追加</button>
+      </div>
+    </div>
+
+  </div><!-- /tab-gantt -->
+
+</div><!-- /app-main -->
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-title" id="memberModalTitle">担当者を追加</div>
+    <div class="modal-field">
+      <label class="modal-label">名前</label>
+      <input class="modal-input" id="mName" type="text" placeholder="田中">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">役割</label>
+      <select class="modal-select" id="mRole"></select>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">表示色</label>
+      <input class="modal-input" id="mColor" type="color" style="height:36px;padding:3px">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeMemberModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveMember()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="roleModal">
+  <div class="modal">
+    <div class="modal-title">役割を追加</div>
+    <div class="modal-field">
+      <label class="modal-label">役割名</label>
+      <input class="modal-input" id="rName" type="text" placeholder="デザイナー">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">表示色</label>
+      <input class="modal-input" id="rColor" type="color" style="height:36px;padding:3px">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('roleModal').classList.remove('open')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveRole()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="export-overlay" id="exportOverlay">
+  <div class="export-spinner">📷 画像を生成しています...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     SCRIPT
+     ============================================================ -->
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  currentProjectId: null,
+  projects: [],
+  ganttOffset: -7,
+  cellWidth: 32,
+  viewMode: 'week',
+  visibleDays: 42,
+};
+
+let editingMemberId = null;
+let activeTab = 'overview';
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function uid() { return Math.random().toString(36).slice(2, 10); }
+
+function parseDate(str) {
+  if (!str) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function fmtDateJP(str) {
+  if (!str) return '—';
+  const d = parseDate(str);
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+
+function fmtMoney(n) {
+  if (isNaN(n) || n === '' || n === null) return '—';
+  return '¥ ' + Number(n).toLocaleString();
+}
+
+function currentProject() {
+  return state.projects.find(p => p.id === state.currentProjectId);
+}
+
+function getMember(proj, id) { return proj.members.find(m => m.id === id); }
+function getRole(proj, id)   { return proj.roles.find(r => r.id === id); }
+
+function getMemberColor(proj, memberId) {
+  const m = getMember(proj, memberId);
+  return m ? m.color : '#B8A888';
+}
+
+function showToast(msg, duration = 2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', duration);
+}
+
+/* ============================================================
+   DEFAULT DATA
+   ============================================================ */
+function getDefaultProject() {
+  const today = new Date();
+  const fmt = d => d.toISOString().slice(0, 10);
+  const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+  const roles = [
+    { id: uid(), name: 'ディレクター', color: '#A09080' },
+    { id: uid(), name: 'デザイナー',   color: '#8A9F8A' },
+    { id: uid(), name: 'コーダー',     color: '#8A8FA0' },
+    { id: uid(), name: 'クライアント', color: '#A08A90' },
+  ];
+
+  const members = [
+    { id: uid(), name: '藤原',       roleId: roles[0].id, color: '#A09080' },
+    { id: uid(), name: '田中',       roleId: roles[1].id, color: '#8A9F8A' },
+    { id: uid(), name: 'クライアント', roleId: roles[3].id, color: '#A08A90' },
+  ];
+
+  const s = add(today, -14);
+
+  const taskDefs = [
+    ['キックオフ・ヒアリング',    0, 0, 2],
+    ['要件定義・サイトマップ作成', 0, 3, 9],
+    ['サイトマップ確認',          2, 10, 11],
+    ['WF作成',                    1, 12, 18],
+    ['WF確認',                    2, 19, 21],
+    ['TOPデザイン作成',           1, 22, 30],
+    ['TOPデザイン確認',           2, 31, 33],
+    ['下層デザイン作成',          1, 34, 44],
+    ['下層デザイン確認',          2, 45, 47],
+    ['コーディング',              0, 48, 64],
+    ['STG確認',                   2, 65, 67],
+    ['修正対応',                  0, 68, 72],
+    ['公開準備',                  0, 73, 75],
+    ['公開',                      0, 76, 76],
+  ];
+
+  const tasks = taskDefs.map(([name, mi, os, oe], i) => ({
+    id: uid(),
+    name,
+    memberId: members[mi]?.id,
+    startDate: fmt(add(s, os)),
+    endDate: fmt(add(s, oe)),
+    completed: i < 3,
+  }));
+
+  return {
+    id: uid(),
+    name: 'WebサイトリニューアルA社',
+    client: '〇〇株式会社',
+    pm: '藤原',
+    company: '〇〇デザイン',
+    startDate: fmt(s),
+    endDate: fmt(add(today, 62)),
+    status: '1',
+    estimate: 550000,
+    cost: 150000,
+    outsource: 80000,
+    memo: '定例MTGは毎週火曜14:00〜\nSlackでのコミュニケーションを基本とする',
+    roles,
+    members,
+    tasks,
+    hearing: {
+      h_purpose: 'コーポレートサイトのリニューアル。採用強化と問い合わせ増加を目的とする。',
+      h_problem: '現サイトはスマートフォン未対応で、デザインが古く問い合わせが少ない。',
+      h_target_main: '30〜40代の人事担当者・経営者',
+      h_target_sub: '20代の就活学生',
+      h_persona: '',
+      h_competitor: '',
+      h_reference: '',
+      h_func_must: 'お問い合わせフォーム、採用情報ページ、ブログ（最新情報）',
+      h_func_want: 'チャットボット、採用エントリーフォーム',
+      h_tone: 'プロフェッショナル・信頼感',
+      h_color: 'ネイビー×ホワイト',
+      h_design_detail: '',
+      h_pages: 'TOP / 会社概要 / 事業内容 / 採用情報 / お問い合わせ',
+      h_seo: '',
+      h_assets: '会社ロゴ・写真は提供予定。文章は弊社で作成。',
+      h_cms: 'WordPress',
+      h_server: '弊社手配（エックスサーバー）',
+      h_ga: '新規設定が必要',
+      h_sp: 'レスポンシブ対応必須',
+      h_lang: '日本語のみ',
+      h_maintain: '都度見積もり',
+      h_other: '',
+    },
+  };
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.onload = () => {
+  loadFromStorage();
+  if (state.projects.length === 0) {
+    const p = getDefaultProject();
+    state.projects.push(p);
+    state.currentProjectId = p.id;
+  }
+  render();
+};
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+function saveData() {
+  localStorage.setItem('pm_state_v2', JSON.stringify({
+    currentProjectId: state.currentProjectId,
+    projects: state.projects,
+  }));
+  showToast('保存しました');
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem('pm_state_v2');
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      state.projects = d.projects || [];
+      state.currentProjectId = d.currentProjectId || null;
+    } catch(e) {}
+  }
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ currentProjectId: state.currentProjectId, projects: state.projects }, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const proj = currentProject();
+  a.download = (proj?.name || 'project') + '_data.json';
+  a.click();
+  showToast('JSONを出力しました');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      state.projects = d.projects || [];
+      state.currentProjectId = d.currentProjectId || state.projects[0]?.id;
+      render(); showToast('読み込みました');
+    } catch { showToast('JSONの形式が正しくありません'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(tabId, btn) {
+  activeTab = tabId;
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+
+  if (tabId === 'gantt') {
+    setTimeout(() => renderGantt(currentProject()), 50);
+  }
+}
+
+/* ============================================================
+   PROJECT DROPDOWN
+   ============================================================ */
+function toggleProjectDropdown() {
+  document.getElementById('projectDropdown').classList.toggle('open');
+}
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('projectSwitcher').contains(e.target)) {
+    document.getElementById('projectDropdown').classList.remove('open');
+  }
+});
+
+function renderProjectDropdown() {
+  const dd = document.getElementById('projectDropdown');
+  const statusColors = ['#999','#7A9E8A','#C8A050','#9878C8','#5A8A6A','#C0736A'];
+  dd.innerHTML = state.projects.map(p => `
+    <div class="dd-item ${p.id === state.currentProjectId ? 'active' : ''}" onclick="switchProject('${p.id}')">
+      <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0">
+        <div class="status-dot" style="background:${statusColors[p.status||0]}"></div>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name || '無名案件'}</span>
+      </div>
+      ${state.projects.length > 1 ? `<span onclick="deleteProject('${p.id}',event)" style="color:var(--muted);font-size:13px;flex-shrink:0" title="削除">×</span>` : ''}
+    </div>
+  `).join('') +
+  `<div class="dd-sep"></div>
+   <div class="dd-item" onclick="addProject()">＋ 新規案件を追加</div>`;
+}
+
+function switchProject(id) {
+  state.currentProjectId = id;
+  document.getElementById('projectDropdown').classList.remove('open');
+  render();
+}
+
+function addProject() {
+  const p = getDefaultProject();
+  p.name = '新規案件';
+  p.tasks = [];
+  state.projects.push(p);
+  state.currentProjectId = p.id;
+  document.getElementById('projectDropdown').classList.remove('open');
+  render();
+}
+
+function deleteProject(id, e) {
+  e.stopPropagation();
+  if (!confirm('この案件を削除しますか？')) return;
+  state.projects = state.projects.filter(p => p.id !== id);
+  if (state.currentProjectId === id) state.currentProjectId = state.projects[0]?.id || null;
+  render();
+}
+
+/* ============================================================
+   RENDER (MAIN)
+   ============================================================ */
+function render() {
+  renderProjectDropdown();
+  const proj = currentProject();
+  if (!proj) return;
+
+  ensureHearing(proj);
+
+  document.getElementById('headerProjName').textContent = proj.name || '—';
+
+  renderOverview(proj);
+  renderHearing(proj);
+  renderMasters(proj);
+  renderGantt(proj);
+  renderAddTaskDropdown(proj);
+}
+
+function ensureHearing(proj) {
+  if (!proj.hearing) proj.hearing = {};
+  const keys = ['h_purpose','h_problem','h_target_main','h_target_sub','h_persona',
+    'h_competitor','h_reference','h_func_must','h_func_want','h_tone','h_color',
+    'h_design_detail','h_pages','h_seo','h_assets','h_cms','h_server','h_ga',
+    'h_sp','h_lang','h_maintain','h_other'];
+  keys.forEach(k => { if (proj.hearing[k] === undefined) proj.hearing[k] = ''; });
+}
+
+/* ============================================================
+   OVERVIEW
+   ============================================================ */
+function renderOverview(proj) {
+  document.getElementById('projName').value    = proj.name    || '';
+  document.getElementById('projClient').value  = proj.client  || '';
+  document.getElementById('projPm').value      = proj.pm      || '';
+  document.getElementById('projCompany').value = proj.company || '';
+  document.getElementById('projStart').value   = proj.startDate || '';
+  document.getElementById('projEnd').value     = proj.endDate   || '';
+  document.getElementById('projStatus').value  = proj.status   || '0';
+  document.getElementById('projMemo').value    = proj.memo     || '';
+
+  document.getElementById('projEstimate').value  = proj.estimate  || '';
+  document.getElementById('projCost').value      = proj.cost      || '';
+  document.getElementById('projOutsource').value = proj.outsource || '';
+
+  calcMoney();
+  updateSchedule(proj);
+  updateProgress(proj);
+  renderOverviewMembers(proj);
+}
+
+function onProjChange() {
+  const proj = currentProject(); if (!proj) return;
+  proj.name      = document.getElementById('projName').value;
+  proj.client    = document.getElementById('projClient').value;
+  proj.pm        = document.getElementById('projPm').value;
+  proj.company   = document.getElementById('projCompany').value;
+  proj.startDate = document.getElementById('projStart').value;
+  proj.endDate   = document.getElementById('projEnd').value;
+  proj.status    = document.getElementById('projStatus').value;
+  proj.memo      = document.getElementById('projMemo').value;
+  document.getElementById('headerProjName').textContent = proj.name || '—';
+  updateSchedule(proj);
+  renderProjectDropdown();
+}
+
+function calcMoney() {
+  const proj = currentProject(); if (!proj) return;
+  const est = parseFloat(document.getElementById('projEstimate').value) || 0;
+  const cost = parseFloat(document.getElementById('projCost').value) || 0;
+  const out  = parseFloat(document.getElementById('projOutsource').value) || 0;
+  proj.estimate = est; proj.cost = cost; proj.outsource = out;
+
+  const totalCost = cost + out;
+  const profit = est - totalCost;
+  const rate = est > 0 ? (profit / est * 100).toFixed(1) : null;
+
+  document.getElementById('dispEstimate').textContent = fmtMoney(est || null);
+  document.getElementById('dispCost').textContent     = fmtMoney(totalCost || null);
+  const dispP = document.getElementById('dispProfit');
+  dispP.textContent = fmtMoney(profit || null);
+  dispP.className = 'money-value ' + (profit >= 0 ? 'money-profit' : 'money-profit-neg');
+  document.getElementById('dispRate').textContent = rate !== null ? `粗利率 ${rate}%` : '—';
+}
+
+function updateSchedule(proj) {
+  document.getElementById('schedStart').textContent    = fmtDateJP(proj.startDate);
+  document.getElementById('schedEnd').textContent      = fmtDateJP(proj.endDate);
+
+  if (proj.startDate && proj.endDate) {
+    const dur = daysBetween(parseDate(proj.startDate), parseDate(proj.endDate));
+    document.getElementById('schedDuration').textContent = dur + ' 日間';
+    document.getElementById('projDays').textContent = dur + ' 日間';
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    const end = parseDate(proj.endDate);
+    const remain = daysBetween(today, end);
+    const remEl = document.getElementById('schedRemain');
+    remEl.textContent = remain >= 0 ? remain + ' 日' : '納期超過 ' + Math.abs(remain) + ' 日';
+    remEl.style.color = remain < 0 ? 'var(--danger)' : remain < 7 ? 'var(--warning,#C8A050)' : 'var(--accent-dark)';
+  } else {
+    document.getElementById('schedDuration').textContent = '—';
+    document.getElementById('projDays').textContent = '—';
+    document.getElementById('schedRemain').textContent = '—';
+  }
+}
+
+function updateProgress(proj) {
+  const total = proj.tasks.length;
+  const done  = proj.tasks.filter(t => t.completed).length;
+  const pct   = total === 0 ? 0 : Math.round(done / total * 100);
+
+  document.getElementById('pfAll').style.width = pct + '%';
+  document.getElementById('ppAll').textContent  = pct + '%';
+  document.getElementById('projProgress').textContent = pct + '% (' + done + '/' + total + ')';
+
+  // Task summary
+  const el = document.getElementById('taskSummary');
+  el.innerHTML = '';
+  if (proj.tasks.length === 0) {
+    el.innerHTML = '<div style="font-size:11px;color:var(--muted)">工程がありません</div>';
+    return;
+  }
+  const nextTask = proj.tasks.find(t => !t.completed);
+  if (nextTask) {
+    el.innerHTML += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--accent-light);border-radius:var(--radius-sm)">
+      <span style="font-size:11px;color:var(--text2)">次の工程</span>
+      <span style="font-size:11.5px;font-weight:500;color:var(--text)">${nextTask.name}</span>
+    </div>`;
+  }
+  el.innerHTML += `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:4px 2px">
+    <span>完了 ${done} 件</span><span>残り ${total - done} 件</span><span>全 ${total} 件</span>
+  </div>`;
+}
+
+function renderOverviewMembers(proj) {
+  const el = document.getElementById('overviewMembers');
+  if (proj.members.length === 0) {
+    el.innerHTML = '<div style="font-size:11px;color:var(--muted)">メンバーがいません</div>';
+    return;
+  }
+  el.innerHTML = proj.members.map(m => {
+    const role = getRole(proj, m.roleId);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm)">
+      <div style="width:8px;height:8px;border-radius:50%;background:${m.color};flex-shrink:0"></div>
+      <span style="font-size:12px;font-weight:500;flex:1">${m.name}</span>
+      <span class="role-badge">${role?.name || '—'}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   HEARING
+   ============================================================ */
+const hearingInputIds = ['h_purpose','h_problem','h_target_main','h_target_sub','h_persona',
+  'h_competitor','h_reference','h_func_must','h_func_want','h_tone','h_color',
+  'h_design_detail','h_pages','h_seo','h_assets','h_cms','h_server','h_ga',
+  'h_sp','h_lang','h_maintain','h_other'];
+
+function renderHearing(proj) {
+  hearingInputIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = proj.hearing[id] || '';
+  });
+}
+
+function onHearingChange() {
+  const proj = currentProject(); if (!proj) return;
+  hearingInputIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) proj.hearing[id] = el.value;
+  });
+}
+
+/* ============================================================
+   MEMBERS
+   ============================================================ */
+function renderMasters(proj) {
+  renderMembers(proj);
+  renderRoles(proj);
+}
+
+function renderMembers(proj) {
+  const el = document.getElementById('memberList');
+  el.innerHTML = proj.members.map(m => {
+    const role = getRole(proj, m.roleId);
+    return `<div class="member-item">
+      <div class="color-dot" style="background:${m.color}"></div>
+      <span class="member-name-text">${m.name}</span>
+      <span class="role-badge">${role?.name || '—'}</span>
+      <button class="btn btn-muted" style="font-size:10px;padding:3px 8px;height:24px" onclick="openMemberModal('${m.id}')">編集</button>
+      <button class="btn-danger-soft btn" onclick="deleteMember('${m.id}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteMember(id) {
+  const proj = currentProject();
+  proj.members = proj.members.filter(m => m.id !== id);
+  render();
+}
+
+function openMemberModal(editId = null) {
+  editingMemberId = editId;
+  const proj = currentProject();
+  const rSel = document.getElementById('mRole');
+  rSel.innerHTML = proj.roles.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+  if (editId) {
+    const m = getMember(proj, editId);
+    document.getElementById('memberModalTitle').textContent = '担当者を編集';
+    document.getElementById('mName').value  = m.name;
+    document.getElementById('mColor').value = m.color;
+    rSel.value = m.roleId || proj.roles[0]?.id;
+  } else {
+    document.getElementById('memberModalTitle').textContent = '担当者を追加';
+    document.getElementById('mName').value  = '';
+    document.getElementById('mColor').value = '#A09080';
+  }
+  document.getElementById('memberModal').classList.add('open');
+}
+
+function closeMemberModal() {
+  document.getElementById('memberModal').classList.remove('open');
+  editingMemberId = null;
+}
+
+function saveMember() {
+  const proj = currentProject();
+  const name  = document.getElementById('mName').value.trim();
+  const roleId = document.getElementById('mRole').value;
+  const color = document.getElementById('mColor').value;
+  if (!name) return;
+  if (editingMemberId) {
+    const m = getMember(proj, editingMemberId);
+    m.name = name; m.roleId = roleId; m.color = color;
+  } else {
+    proj.members.push({ id: uid(), name, roleId, color });
+  }
+  closeMemberModal();
+  render();
+}
+
+/* ============================================================
+   ROLES
+   ============================================================ */
+function renderRoles(proj) {
+  const el = document.getElementById('roleChips');
+  el.innerHTML = proj.roles.map(r => `
+    <div class="role-chip">
+      <div class="color-dot" style="background:${r.color}"></div>
+      <span>${r.name}</span>
+      <span class="role-chip-remove" onclick="deleteRole('${r.id}')">×</span>
+    </div>
+  `).join('');
+}
+
+function openRoleModal() {
+  document.getElementById('rName').value  = '';
+  document.getElementById('rColor').value = '#A09080';
+  document.getElementById('roleModal').classList.add('open');
+}
+
+function saveRole() {
+  const proj = currentProject();
+  const name  = document.getElementById('rName').value.trim();
+  const color = document.getElementById('rColor').value;
+  if (!name) return;
+  proj.roles.push({ id: uid(), name, color });
+  document.getElementById('roleModal').classList.remove('open');
+  render();
+}
+
+function deleteRole(id) {
+  const proj = currentProject();
+  proj.roles = proj.roles.filter(r => r.id !== id);
+  render();
+}
+
+/* ============================================================
+   GANTT VIEW CONTROLS
+   ============================================================ */
+function setView(mode) {
+  state.viewMode = mode;
+  document.getElementById('btnWeek').classList.toggle('active', mode === 'week');
+  document.getElementById('btnMonth').classList.toggle('active', mode === 'month');
+  state.cellWidth = mode === 'week' ? 32 : 20;
+  state.visibleDays = mode === 'week' ? 42 : 90;
+  document.documentElement.style.setProperty('--cell-w', state.cellWidth + 'px');
+  renderGantt(currentProject());
+}
+
+function scrollGantt(days) { state.ganttOffset += days; renderGantt(currentProject()); }
+
+function gotoToday() { state.ganttOffset = -7; renderGantt(currentProject()); }
+
+/* ============================================================
+   GANTT RENDER
+   ============================================================ */
+function renderGantt(proj) {
+  if (!proj) return;
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const startD = new Date(today); startD.setDate(startD.getDate() + state.ganttOffset);
+  const days = state.visibleDays;
+
+  const endDStr = (() => { const e = new Date(startD); e.setDate(e.getDate()+days-1); return fmtDate(e).replace(/-/g,'/'); })();
+  document.getElementById('ganttRange').textContent = fmtDate(startD).replace(/-/g,'/') + ' 〜 ' + endDStr;
+
+  const dates = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(startD); d.setDate(d.getDate() + i); dates.push(d);
+  }
+
+  renderGanttHeader(dates, today);
+
+  const leftBody  = document.getElementById('ganttLeftBody');
+  const rowsArea  = document.getElementById('ganttRowsArea');
+  const todayLine = document.getElementById('todayLine');
+  leftBody.innerHTML = '';
+  rowsArea.innerHTML = '';
+  rowsArea.appendChild(todayLine);
+
+  proj.tasks.forEach((task, idx) => {
+    const member = getMember(proj, task.memberId);
+    const color  = getMemberColor(proj, task.memberId);
+
+    // Left row
+    const row = document.createElement('div');
+    row.className = 'gantt-row' + (task.completed ? ' completed' : '');
+    row.dataset.taskId = task.id;
+    row.innerHTML = `
+      <div class="gantt-cell" style="text-align:center">
+        <input type="checkbox" class="check-box" ${task.completed ? 'checked' : ''}
+          onchange="toggleTask('${task.id}', this.checked)">
+      </div>
+      <div class="gantt-cell task-no">${idx + 1}</div>
+      <div class="gantt-cell" ondblclick="editTaskName(this, '${task.id}')">
+        <span class="task-name" id="tname-${task.id}">${task.name}</span>
+      </div>
+      <div class="gantt-cell">
+        <div class="assignee-badge" style="background:${color}">${member?.name || '—'}</div>
+      </div>
+      <div class="gantt-cell">
+        <input type="date" class="date-input" value="${task.startDate || ''}"
+          onchange="updateTaskDate('${task.id}','startDate',this.value)">
+      </div>
+      <div class="gantt-cell">
+        <input type="date" class="date-input" value="${task.endDate || ''}"
+          onchange="updateTaskDate('${task.id}','endDate',this.value)">
+      </div>
+      <div class="gantt-cell" style="text-align:center">
+        <button class="btn-danger-soft btn" onclick="deleteTask('${task.id}')">×</button>
+      </div>`;
+    leftBody.appendChild(row);
+
+    // Right chart row
+    const chartRow = document.createElement('div');
+    chartRow.className = 'gantt-chart-row';
+    chartRow.dataset.taskId = task.id;
+    dates.forEach(d => {
+      const cell = document.createElement('div');
+      const dow = d.getDay();
+      cell.className = 'gantt-chart-cell' +
+        (dow === 0 || dow === 6 ? ' weekend' : '') +
+        (d.getTime() === today.getTime() ? ' today-col' : '');
+      chartRow.appendChild(cell);
+    });
+    const bar = createGanttBar(task, proj, startD);
+    if (bar) chartRow.appendChild(bar);
+    rowsArea.appendChild(chartRow);
+  });
+
+  // Today line
+  const todayOffset = daysBetween(startD, today);
+  if (todayOffset >= 0 && todayOffset < days) {
+    todayLine.style.display = 'block';
+    todayLine.style.left = (todayOffset * state.cellWidth + state.cellWidth / 2) + 'px';
+  } else {
+    todayLine.style.display = 'none';
+  }
+
+  syncScroll();
+}
+
+function renderGanttHeader(dates, today) {
+  const head = document.getElementById('ganttDateHead');
+  head.innerHTML = '';
+
+  // Month row
+  const monthRow = document.createElement('div');
+  monthRow.className = 'gantt-month-row';
+  let prevMonth = -1, monthStart = 0;
+  dates.forEach((d, i) => {
+    if (d.getMonth() !== prevMonth) {
+      if (prevMonth !== -1) {
+        const span = i - monthStart;
+        const cell = document.createElement('div');
+        cell.className = 'gantt-month-cell';
+        cell.style.cssText = `width:${span*state.cellWidth}px;min-width:${span*state.cellWidth}px`;
+        cell.textContent = (dates[monthStart].getMonth()+1) + '月';
+        monthRow.appendChild(cell);
+      }
+      prevMonth = d.getMonth(); monthStart = i;
+    }
+  });
+  const span2 = dates.length - monthStart;
+  const lastCell = document.createElement('div');
+  lastCell.className = 'gantt-month-cell';
+  lastCell.style.cssText = `width:${span2*state.cellWidth}px;min-width:${span2*state.cellWidth}px`;
+  lastCell.textContent = (dates[monthStart].getMonth()+1) + '月';
+  monthRow.appendChild(lastCell);
+  head.appendChild(monthRow);
+
+  // Day row
+  const dayRow = document.createElement('div');
+  dayRow.className = 'gantt-day-row';
+  dates.forEach(d => {
+    const dc = document.createElement('div');
+    const dow = d.getDay();
+    dc.className = 'gantt-day-cell' +
+      (dow === 0 || dow === 6 ? ' weekend' : '') +
+      (d.getTime() === today.getTime() ? ' today-h' : '');
+    dc.textContent = d.getDate();
+    dayRow.appendChild(dc);
+  });
+  head.appendChild(dayRow);
+}
+
+function createGanttBar(task, proj, startD) {
+  if (!task.startDate || !task.endDate) return null;
+  const ts = parseDate(task.startDate), te = parseDate(task.endDate);
+  if (!ts || !te) return null;
+
+  const offsetStart = daysBetween(startD, ts);
+  const dur = daysBetween(ts, te) + 1;
+
+  const bar = document.createElement('div');
+  bar.className = 'gantt-bar' + (task.completed ? ' completed-bar' : '');
+  bar.style.left  = (offsetStart * state.cellWidth) + 'px';
+  bar.style.width = Math.max(4, dur * state.cellWidth - 2) + 'px';
+  bar.style.background = getMemberColor(proj, task.memberId);
+
+  const lh = document.createElement('div'); lh.className = 'gantt-bar-handle left';
+  bar.appendChild(lh);
+  const label = document.createElement('div'); label.className = 'gantt-bar-label'; label.textContent = task.name;
+  bar.appendChild(label);
+  const rh = document.createElement('div'); rh.className = 'gantt-bar-handle right';
+  bar.appendChild(rh);
+
+  setupBarDrag(bar, task, proj, startD, lh, rh);
+  return bar;
+}
+
+/* ============================================================
+   DRAG
+   ============================================================ */
+function setupBarDrag(bar, task, proj, startD, lh, rh) {
+  let dragType = null, startX = 0, origStart, origEnd;
+
+  function onDown(e, type) {
+    e.preventDefault(); e.stopPropagation();
+    dragType = type; startX = e.clientX;
+    origStart = parseDate(task.startDate);
+    origEnd   = parseDate(task.endDate);
+    bar.classList.add('dragging');
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }
+
+  bar.addEventListener('mousedown', e => { if (e.target !== lh && e.target !== rh) onDown(e,'move'); });
+  lh.addEventListener('mousedown',  e => onDown(e,'left'));
+  rh.addEventListener('mousedown',  e => onDown(e,'right'));
+
+  // Touch
+  const touchOpts = {passive:true};
+  bar.addEventListener('touchstart', e => {
+    if (e.target === lh || e.target === rh) return;
+    startX = e.touches[0].clientX; origStart = parseDate(task.startDate); origEnd = parseDate(task.endDate);
+    dragType = 'move'; bar.classList.add('dragging');
+  }, touchOpts);
+  lh.addEventListener('touchstart', e => { startX = e.touches[0].clientX; origStart = parseDate(task.startDate); origEnd = parseDate(task.endDate); dragType='left'; bar.classList.add('dragging'); }, touchOpts);
+  rh.addEventListener('touchstart', e => { startX = e.touches[0].clientX; origStart = parseDate(task.startDate); origEnd = parseDate(task.endDate); dragType='right'; bar.classList.add('dragging'); }, touchOpts);
+  document.addEventListener('touchmove', e => { if (dragType && bar.classList.contains('dragging')) applyDrag(e.touches[0].clientX); }, touchOpts);
+  document.addEventListener('touchend', () => { if (!dragType) return; bar.classList.remove('dragging'); dragType=null; renderGantt(proj); });
+
+  function onMove(e) { applyDrag(e.clientX); }
+
+  function applyDrag(cx) {
+    const delta = Math.round((cx - startX) / state.cellWidth);
+    if (delta === 0) return;
+    let ns = new Date(origStart), ne = new Date(origEnd);
+    if (dragType === 'move') { ns.setDate(ns.getDate()+delta); ne.setDate(ne.getDate()+delta); }
+    else if (dragType === 'left') { ns.setDate(ns.getDate()+delta); if (ns >= ne) ns = new Date(ne); }
+    else { ne.setDate(ne.getDate()+delta); if (ne <= ns) ne = new Date(ns); }
+    task.startDate = fmtDate(ns); task.endDate = fmtDate(ne);
+    bar.style.left  = (daysBetween(startD, ns) * state.cellWidth) + 'px';
+    bar.style.width = Math.max(4, (daysBetween(ns, ne)+1) * state.cellWidth - 2) + 'px';
+    const leftRow = document.querySelector(`.gantt-row[data-task-id="${task.id}"]`);
+    if (leftRow) { const inputs = leftRow.querySelectorAll('.date-input'); if(inputs[0]) inputs[0].value=task.startDate; if(inputs[1]) inputs[1].value=task.endDate; }
+  }
+
+  function onUp() {
+    bar.classList.remove('dragging');
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    dragType = null;
+    renderGantt(proj);
+  }
+}
+
+/* ============================================================
+   SCROLL SYNC
+   ============================================================ */
+function syncScroll() {
+  const lb = document.getElementById('ganttLeftBody');
+  const rr = document.getElementById('ganttRight');
+  lb.onscroll = () => { rr.scrollTop = lb.scrollTop; };
+  rr.onscroll = () => { lb.scrollTop = rr.scrollTop; };
+}
+
+/* ============================================================
+   TASK OPERATIONS
+   ============================================================ */
+function toggleTask(id, val) {
+  const proj = currentProject();
+  const t = proj.tasks.find(t => t.id === id);
+  if (t) t.completed = val;
+  updateProgress(proj);
+  const row = document.querySelector(`.gantt-row[data-task-id="${id}"]`);
+  if (row) row.className = 'gantt-row' + (val ? ' completed' : '');
+  const bar = document.querySelector(`.gantt-chart-row[data-task-id="${id}"] .gantt-bar`);
+  if (bar) bar.classList.toggle('completed-bar', val);
+}
+
+function updateTaskDate(id, field, value) {
+  const proj = currentProject();
+  const t = proj.tasks.find(t => t.id === id);
+  if (t) { t[field] = value; renderGantt(proj); }
+}
+
+function editTaskName(cell, id) {
+  const span = document.getElementById('tname-' + id); if (!span) return;
+  const cur = span.textContent;
+  const inp = document.createElement('input'); inp.className = 'task-name-input'; inp.value = cur;
+  cell.replaceChild(inp, span); inp.focus(); inp.select();
+  const save = () => { const proj = currentProject(); const t = proj.tasks.find(t => t.id === id); if (t) t.name = inp.value || t.name; renderGantt(proj); };
+  inp.onblur = save;
+  inp.onkeydown = e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') { inp.value = cur; save(); } };
+}
+
+function deleteTask(id) {
+  const proj = currentProject();
+  proj.tasks = proj.tasks.filter(t => t.id !== id);
+  render();
+}
+
+function renderAddTaskDropdown(proj) {
+  const sel = document.getElementById('newTaskAssignee');
+  sel.innerHTML = proj.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+  const today = new Date();
+  document.getElementById('newTaskStart').value = fmtDate(today);
+  const end = new Date(today); end.setDate(end.getDate() + 7);
+  document.getElementById('newTaskEnd').value = fmtDate(end);
+}
+
+function addTask() {
+  const proj = currentProject();
+  const name = document.getElementById('newTaskName').value.trim();
+  if (!name) return;
+  proj.tasks.push({
+    id: uid(), name,
+    memberId:  document.getElementById('newTaskAssignee').value,
+    startDate: document.getElementById('newTaskStart').value,
+    endDate:   document.getElementById('newTaskEnd').value,
+    completed: false,
+  });
+  document.getElementById('newTaskName').value = '';
+  render();
+  showToast('工程を追加しました');
+}
+
+/* ============================================================
+   CAPTURE / IMAGE EXPORT
+   ============================================================ */
+async function captureCurrentTab() {
+  const overlay = document.getElementById('exportOverlay');
+  overlay.classList.add('open');
+
+  // Show correct panel
+  const tabId = 'tab-' + activeTab;
+  const panel = document.getElementById(tabId);
+
+  // Temporarily hide no-capture elements
+  const noCaps = document.querySelectorAll('.no-capture');
+  noCaps.forEach(el => el.style.visibility = 'hidden');
+
+  try {
+    await new Promise(r => setTimeout(r, 200));
+    const canvas = await html2canvas(panel, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#F6F4EF',
+      scrollY: -window.scrollY,
+      windowWidth: document.documentElement.scrollWidth,
+    });
+
+    const tabNames = { overview: '案件概要', hearing: 'ヒアリング', gantt: '進行管理' };
+    const proj = currentProject();
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = (proj?.name || 'project') + '_' + (tabNames[activeTab] || activeTab) + '.png';
+    a.click();
+    showToast('画像を保存しました');
+  } catch(e) {
+    showToast('画像の生成に失敗しました');
+    console.error(e);
+  } finally {
+    noCaps.forEach(el => el.style.visibility = '');
+    overlay.classList.remove('open');
+  }
+}
+</script>
+</body>
+</html>
